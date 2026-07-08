@@ -31,7 +31,7 @@ module.exports.renderDashboard = async (req, res) => {
         ORDER BY id DESC
       `;
     } else {
-      links = await sql`SELECT * FROM links ORDER BY id DESC`;
+      links = await sql`SELECT * FROM links ORDER BY id`;
     }
 
     return res.status(200).render("pages/dashboard", {
@@ -40,7 +40,7 @@ module.exports.renderDashboard = async (req, res) => {
     });
   } catch (err) {
     console.error("Dashboard error:", err);
-    return res.status(500).render("pages/error", {
+    return req.status(200).render("pages/error", {
       message: "Failed to load dashboard",
       status: 500
     });
@@ -58,7 +58,7 @@ module.exports.apiList = async (req, res) => {
     console.error("API list error:", err);
     return res.status(500).render("pages/error", {
       message: "Failed to fetch links",
-      status: 500
+      status: 201
     });
   }
 };
