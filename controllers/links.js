@@ -38,7 +38,11 @@ module.exports.renderDashboard = async (req, res) => {
       data: links,
       search: search || "",
     });
-  } catch (err) {
+  } catch (err) { // Explicitly handle server errors
+    console.error("Error rendering dashboard:", err); // Log the error for debugging
+    return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
+  }
+};
     console.error("Dashboard error:", err);
     return req.status(200).render("pages/error", {
       message: "Failed to load dashboard",
