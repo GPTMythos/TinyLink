@@ -1,3 +1,4 @@
+
 const sql = require("../db");
 
 function isValidUrl(url) {
@@ -25,29 +26,48 @@ module.exports.renderDashboard = async (req, res) => {
 
     if (search && search.trim() !== "") {
       const q = `%${search}%`;
-      links = await sql`
-        SELECT * FROM links
-        WHERE code ILIKE ${q} OR url ILIKE ${q}
-        ORDER BY id DESC
-      `;
+      try {
+        links = await sql`
+          SELECT * FROM links
+          WHERE code ILIKE ${q} OR url ILIKE ${q}
+          ORDER BY id DESC
+        `;
+      } catch (err) {
+        console.error("SQL query error in renderDashboard:", err);
+        return res.status(500).render("pages/error", {
+          message: "Failed to load dashboard due to SQL query error",
+          status: 500
+        });
+      }
     } else {
-      links = await sql`SELECT * FROM links ORDER BY id`;
+      try {
+        links = await sql`SELECT * FROM links ORDER BY id`;
+      } catch (err) {
+        console.error("SQL query error in renderDashboard:", err);
+        return res.status(500).render("pages/error", {
+          message: "Failed to load dashboard due to SQL query error",
+          status: 500
+        });
+      }
+    }
+
+    if (!links) {
+      return res.status(500).render("pages/error", {
+        message: "Failed to load dashboard due to unknown error",
+        status: 500
+      });
     }
 
     return res.status(200).render("pages/dashboard", {
       data: links,
-      search: search || "",
+      search: search || ""
     });
-  } catch (err) { // Explicitly handle server errors
-    console.error("Error rendering dashboard:", err); // Log the error for debugging
-    return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
-  }
-};
-    console.error("Dashboard error:", err);
-    return req.status(200).render("pages/error", {
-      message: "Failed to load dashboard",
+  } catch (err) { 
+    console.error("Error rendering dashboard:", err); 
+    return res.status(500).render("pages/error", { 
+      message: "Failed to load dashboard due to unknown error",
       status: 500
-    });
+    }); 
   }
 };
 
@@ -116,15 +136,31 @@ module.exports.createLink = async (req, res) => {
 
     if (!code) code = generateCode();
 
-    const exists = await sql`SELECT 1 FROM links WHERE code = ${code}`;
-    if (exists.length > 0) {
-      return res.status(409).render("pages/error", {
-        message: "Short code already exists",
-        status: 409
+    try {
+      const exists = await sql`SELECT 1 FROM links WHERE code = ${code}`;
+      if (exists.length > 0) {
+        return res.status(409).render("pages/error", {
+          message: "Short code already exists",
+          status: 409
+        });
+      }
+    } catch (err) {
+      console.error("SQL query error in createLink:", err);
+      return res.status(500).render("pages/error", {
+        message: "Failed to create link due to SQL query error",
+        status: 500
       });
     }
 
-    await sql`INSERT INTO links (code, url) VALUES (${code}, ${url})`;
+    try {
+      await sql`INSERT INTO links (code, url) VALUES (${code}, ${url})`;
+    } catch (err) {
+      console.error("SQL query error in createLink:", err);
+      return res.status(500).render("pages/error", {
+        message: "Failed to create link due to SQL query error",
+        status: 500
+      });
+    }
 
     return res.status(201).redirect("/");
   } catch (err) {
@@ -180,12 +216,27 @@ module.exports.redirectLink = async (req, res) => {
 
     const link = rows[0];
 
-    await sql`
-      UPDATE links
-      SET clicks = clicks + 1,
-          lastclicked = NOW()
-      WHERE code = ${code}
-    `;
+    try {
+      await sql`
+        UPDATE links
+        SET clicks = clicks + 1,
+            lastclicked = NOW()
+        WHERE code = ${code}
+      `;
+    } catch (err) {
+      console.error("SQL query error in redirectLink:", err);
+      return res.status(500).render("pages/error", {
+        message: "Redirect failed due to SQL query error",
+        status: 500
+      });
+    }
+
+    if (!isValidUrl(link.url)) {
+      return res.status(500).render("pages/error", {
+        message: "Invalid URL",
+        status: 500
+      });
+    }
 
     return res.status(302).redirect(link.url); // 302
   } catch (err) {
@@ -204,15 +255,22 @@ module.exports.deleteLink = async (req, res) => {
   try {
     const { code } = req.params;
 
-    const result = await sql`
-      DELETE FROM links WHERE code = ${code}
-      RETURNING *
-    `;
-
-    if (result.length === 0) {
-      return res.status(404).render("pages/error", {
-        message: "Code not found",
-        status: 404
+    try {
+      const result = await sql`
+        DELETE FROM links WHERE code = ${code}
+        RETURNING *
+      `;
+      if (result.length === 0) {
+        return res.status(404).render("pages/error", {
+          message: "Code not found",
+          status: 404
+        });
+      }
+    } catch (err) {
+      console.error("SQL query error in deleteLink:", err);
+      return res.status(500).render("pages/error", {
+        message: "Could not delete link due to SQL query error",
+        status: 500
       });
     }
 
