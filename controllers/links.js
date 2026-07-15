@@ -43,13 +43,6 @@ module.exports.renderDashboard = async (req, res) => {
     return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
   }
 };
-    console.error("Dashboard error:", err);
-    return req.status(200).render("pages/error", {
-      message: "Failed to load dashboard",
-      status: 500
-    });
-  }
-};
 
 // ===========================================================
 // API: LIST ALL LINKS (GET /api/links)
