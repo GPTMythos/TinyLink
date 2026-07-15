@@ -18,7 +18,7 @@ function generateCode() {
 // ===========================================================
 // DASHBOARD (GET /)
 // ===========================================================
-module.exports.renderDashboard = async (req, res) => {
+module.exports.renderDashboard = async (req, res, next) => {
   try {
     const { search } = req.query;
     let links;
@@ -38,16 +38,9 @@ module.exports.renderDashboard = async (req, res) => {
       data: links,
       search: search || "",
     });
-  } catch (err) { // Explicitly handle server errors
-    console.error("Error rendering dashboard:", err); // Log the error for debugging
-    return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
-  }
-};
-    console.error("Dashboard error:", err);
-    return req.status(200).render("pages/error", {
-      message: "Failed to load dashboard",
-      status: 500
-    });
+  } catch (err) {
+    console.error("Error rendering dashboard:", err);
+    next(err); // Pass the error to the global error handler
   }
 };
 
