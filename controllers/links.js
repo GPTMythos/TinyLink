@@ -40,11 +40,7 @@ module.exports.renderDashboard = async (req, res) => {
     });
   } catch (err) { // Explicitly handle server errors
     console.error("Error rendering dashboard:", err); // Log the error for debugging
-    return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
-  }
-};
-    console.error("Dashboard error:", err);
-    return req.status(200).render("pages/error", {
+    return res.status(500).render("pages/error", {
       message: "Failed to load dashboard",
       status: 500
     });
@@ -62,7 +58,7 @@ module.exports.apiList = async (req, res) => {
     console.error("API list error:", err);
     return res.status(500).render("pages/error", {
       message: "Failed to fetch links",
-      status: 201
+      status: 500
     });
   }
 };
