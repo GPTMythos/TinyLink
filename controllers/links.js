@@ -126,7 +126,7 @@ module.exports.createLink = async (req, res) => {
 
     await sql`INSERT INTO links (code, url) VALUES (${code}, ${url})`;
 
-    return res.status(201).redirect("/");
+    return res.status(303).redirect("/");
   } catch (err) {
     console.error("Create error:", err);
     return res.status(500).render("pages/error", {
