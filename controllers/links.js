@@ -62,7 +62,7 @@ module.exports.apiList = async (req, res) => {
     console.error("API list error:", err);
     return res.status(500).render("pages/error", {
       message: "Failed to fetch links",
-      status: 201
+      status: 500
     });
   }
 };
