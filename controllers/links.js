@@ -43,13 +43,6 @@ module.exports.renderDashboard = async (req, res) => {
     return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
   }
 };
-    console.error("Dashboard error:", err);
-    return req.status(200).render("pages/error", {
-      message: "Failed to load dashboard",
-      status: 500
-    });
-  }
-};
 
 // ===========================================================
 // API: LIST ALL LINKS (GET /api/links)
@@ -72,6 +65,12 @@ module.exports.apiList = async (req, res) => {
 // ===========================================================
 module.exports.apiStats = async (req, res) => {
   try {
+    if (!req.user || !req.user.id) {
+      return res.status(403).render("pages/error", {
+        message: "Authentication required for this action",
+        status: 403
+      });
+    }
     const { code } = req.params;
 
     const rows = await sql`SELECT * FROM links WHERE code = ${code}`;
@@ -141,6 +140,12 @@ module.exports.createLink = async (req, res) => {
 // ===========================================================
 module.exports.renderStats = async (req, res) => {
   try {
+    if (!req.user || !req.user.id) {
+      return res.status(403).render("pages/error", {
+        message: "Authentication required to view link stats",
+        status: 403
+      });
+    }
     const { code } = req.params;
 
     const rows = await sql`SELECT * FROM links WHERE code = ${code}`;
@@ -202,6 +207,12 @@ module.exports.redirectLink = async (req, res) => {
 // ===========================================================
 module.exports.deleteLink = async (req, res) => {
   try {
+    if (!req.user || !req.user.id) {
+      return res.status(403).render("pages/error", {
+        message: "Authentication required to delete a link",
+        status: 403
+      });
+    }
     const { code } = req.params;
 
     const result = await sql`
