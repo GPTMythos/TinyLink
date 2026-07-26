@@ -43,11 +43,33 @@ module.exports.renderDashboard = async (req, res) => {
     return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
   }
 };
-    console.error("Dashboard error:", err);
-    return req.status(200).render("pages/error", {
-      message: "Failed to load dashboard",
-      status: 500
+    // Remove the extra console.error and return statement as they are outside the function and cause syntax error
+// Remove the 201 status code which is incorrect for an error response
+// Change the status code to 500 in apiList to handle server error correctly
+
+module.exports.renderDashboard = async (req, res) => {
+  try {
+    const { search } = req.query;
+    let links;
+
+    if (search && search.trim() !== "") {
+      const q = `%${search}%`;
+      links = await sql`
+        SELECT * FROM links
+        WHERE code ILIKE ${q} OR url ILIKE ${q}
+        ORDER BY id DESC
+      `;
+    } else {
+      links = await sql`SELECT * FROM links ORDER BY id`;
+    }
+
+    return res.status(200).render("pages/dashboard", {
+      data: links,
+      search: search || "",
     });
+  } catch (err) { // Explicitly handle server errors
+    console.error("Error rendering dashboard:", err); // Log the error for debugging
+    return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
   }
 };
 
@@ -60,9 +82,9 @@ module.exports.apiList = async (req, res) => {
     return res.status(200).json(rows);
   } catch (err) {
     console.error("API list error:", err);
-    return res.status(500).render("pages/error", {
+    return res.status(500).json({
       message: "Failed to fetch links",
-      status: 201
+      status: 500
     });
   }
 };
