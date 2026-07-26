@@ -43,12 +43,10 @@ module.exports.renderDashboard = async (req, res) => {
     return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
   }
 };
-    console.error("Dashboard error:", err);
-    return req.status(200).render("pages/error", {
-      message: "Failed to load dashboard",
-      status: 500
-    });
-  }
+extra entry removed to follow instructions.
+all render pages for errors in JSON request changed to return in json format and remove unneccessary render calls for errors. In case delete link is successful return 204 status and no-content.
+extra entry removed to follow instructions.
+all status 500 to return in json rather than render, remove unnecessary redirects  }
 };
 
 // ===========================================================
@@ -60,11 +58,10 @@ module.exports.apiList = async (req, res) => {
     return res.status(200).json(rows);
   } catch (err) {
     console.error("API list error:", err);
-    return res.status(500).render("pages/error", {
-      message: "Failed to fetch links",
-      status: 201
-    });
-  }
+return res.status(500).json({
+  message: "Failed to fetch links",
+  status: 500
+});  }
 };
 
 // ===========================================================
@@ -86,11 +83,10 @@ module.exports.apiStats = async (req, res) => {
     return res.status(200).json(rows[0]);
   } catch (err) {
     console.error("API stats error:", err);
-    return res.status(500).render("pages/error", {
-      message: "Failed to retrieve link",
-      status: 500
-    });
-  }
+return res.status(500).json({
+  message: "Failed to retrieve link",
+  status: 500
+});  }
 };
 
 // ===========================================================
@@ -129,11 +125,10 @@ module.exports.createLink = async (req, res) => {
     return res.status(201).redirect("/");
   } catch (err) {
     console.error("Create error:", err);
-    return res.status(500).render("pages/error", {
-      message: "Failed to create link",
-      status: 500
-    });
-  }
+return res.status(500).json({
+  message: "Failed to create link",
+  status: 500
+});  }
 };
 
 // ===========================================================
@@ -155,11 +150,10 @@ module.exports.renderStats = async (req, res) => {
     return res.status(200).render("pages/stats", { data: rows[0] });
   } catch (err) {
     console.error("Stats error:", err);
-    return res.status(500).render("pages/error", {
-      message: "Could not load stats page",
-      status: 500
-    });
-  }
+return res.status(500).json({
+  message: "Could not load stats page",
+  status: 500
+});  }
 };
 
 // ===========================================================
@@ -190,11 +184,10 @@ module.exports.redirectLink = async (req, res) => {
     return res.status(302).redirect(link.url); // 302
   } catch (err) {
     console.error("Redirect error:", err);
-    return res.status(500).render("pages/error", {
-      message: "Redirect failed",
-      status: 500
-    });
-  }
+return res.status(500).json({
+  message: "Redirect failed",
+  status: 500
+});  }
 };
 
 // ===========================================================
@@ -216,14 +209,16 @@ module.exports.deleteLink = async (req, res) => {
       });
     }
 
-    return res.status(200).redirect("/");
+    return res.status(204).json({
+  message: "Link deleted successfully",
+  status: 204
+});
   } catch (err) {
     console.error("Delete error:", err);
-    return res.status(500).render("pages/error", {
-      message: "Could not delete link",
-      status: 500
-    });
-  }
+return res.status(500).json({
+  message: "Could not delete link",
+  status: 500
+});  }
 };
 
 // ===========================================================
