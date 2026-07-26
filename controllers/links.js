@@ -60,9 +60,9 @@ module.exports.apiList = async (req, res) => {
     return res.status(200).json(rows);
   } catch (err) {
     console.error("API list error:", err);
-    return res.status(500).render("pages/error", {
+    return res.status(500).json({
       message: "Failed to fetch links",
-      status: 201
+      status: 500
     });
   }
 };
@@ -77,7 +77,7 @@ module.exports.apiStats = async (req, res) => {
     const rows = await sql`SELECT * FROM links WHERE code = ${code}`;
 
     if (rows.length === 0) {
-      return res.status(404).render("pages/error", {
+      return res.status(404).json({
         message: "Link not found",
         status: 404
       });
@@ -86,7 +86,7 @@ module.exports.apiStats = async (req, res) => {
     return res.status(200).json(rows[0]);
   } catch (err) {
     console.error("API stats error:", err);
-    return res.status(500).render("pages/error", {
+    return res.status(500).json({
       message: "Failed to retrieve link",
       status: 500
     });
@@ -101,14 +101,14 @@ module.exports.createLink = async (req, res) => {
     let { url, code } = req.body;
 
     if (!url || !isValidUrl(url)) {
-      return res.status(400).render("pages/error", {
+      return res.status(400).json({
         message: "Please enter a valid URL",
         status: 400
       });
     }
 
     if (code && !/^[A-Za-z0-9]{6,8}$/.test(code)) {
-      return res.status(400).render("pages/error", {
+      return res.status(400).json({
         message: "Short code must match [A-Za-z0-9]{6,8}",
         status: 400
       });
@@ -118,7 +118,7 @@ module.exports.createLink = async (req, res) => {
 
     const exists = await sql`SELECT 1 FROM links WHERE code = ${code}`;
     if (exists.length > 0) {
-      return res.status(409).render("pages/error", {
+      return res.status(409).json({
         message: "Short code already exists",
         status: 409
       });
@@ -126,10 +126,13 @@ module.exports.createLink = async (req, res) => {
 
     await sql`INSERT INTO links (code, url) VALUES (${code}, ${url})`;
 
-    return res.status(201).redirect("/");
+    return res.status(201).json({
+      message: "Link created successfully",
+      status: 201
+    });
   } catch (err) {
     console.error("Create error:", err);
-    return res.status(500).render("pages/error", {
+    return res.status(500).json({
       message: "Failed to create link",
       status: 500
     });
@@ -146,16 +149,16 @@ module.exports.renderStats = async (req, res) => {
     const rows = await sql`SELECT * FROM links WHERE code = ${code}`;
 
     if (rows.length === 0) {
-      return res.status(404).render("pages/error", {
+      return res.status(404).json({
         message: "Link not found",
         status: 404
       });
     }
 
-    return res.status(200).render("pages/stats", { data: rows[0] });
+    return res.status(200).json(rows[0]);
   } catch (err) {
     console.error("Stats error:", err);
-    return res.status(500).render("pages/error", {
+    return res.status(500).json({
       message: "Could not load stats page",
       status: 500
     });
@@ -210,16 +213,19 @@ module.exports.deleteLink = async (req, res) => {
     `;
 
     if (result.length === 0) {
-      return res.status(404).render("pages/error", {
+      return res.status(404).json({
         message: "Code not found",
         status: 404
       });
     }
 
-    return res.status(200).redirect("/");
+    return res.status(204).json({
+      message: "Link deleted successfully",
+      status: 204
+    });
   } catch (err) {
     console.error("Delete error:", err);
-    return res.status(500).render("pages/error", {
+    return res.status(500).json({
       message: "Could not delete link",
       status: 500
     });
@@ -234,5 +240,6 @@ module.exports.healthCheck = async (req, res) => {
     ok: true,
     version: "1.0",
     uptime: process.uptime(),
+    status: 200
   });
 };
