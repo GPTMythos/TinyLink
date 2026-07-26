@@ -43,13 +43,7 @@ module.exports.renderDashboard = async (req, res) => {
     return res.status(500).render("pages/error", { error: err }); // Render an error page with 500 status
   }
 };
-    console.error("Dashboard error:", err);
-    return req.status(200).render("pages/error", {
-      message: "Failed to load dashboard",
-      status: 500
-    });
-  }
-};
+    // remove this block
 
 // ===========================================================
 // API: LIST ALL LINKS (GET /api/links)
@@ -62,7 +56,7 @@ module.exports.apiList = async (req, res) => {
     console.error("API list error:", err);
     return res.status(500).render("pages/error", {
       message: "Failed to fetch links",
-      status: 201
+      status: 500
     });
   }
 };
@@ -216,7 +210,7 @@ module.exports.deleteLink = async (req, res) => {
       });
     }
 
-    return res.status(200).redirect("/");
+    return res.status(204).redirect("/");
   } catch (err) {
     console.error("Delete error:", err);
     return res.status(500).render("pages/error", {
